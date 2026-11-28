@@ -11,6 +11,7 @@ interface SEOProps {
   ogImage?: string;
   ogImageAlt?: string;
   canonicalPath?: string;
+  noIndex?: boolean;
 }
 
 export const SEO = ({
@@ -18,9 +19,10 @@ export const SEO = ({
   description,
   schema,
   ogType = 'website',
-  ogImage = '/og-image.jpg',
+  ogImage = '/images/home-hero-image.webp',
   ogImageAlt = 'DISCREN B2B Apparel Printing Studio in Mumbai',
   canonicalPath,
+  noIndex = false,
 }: SEOProps) => {
   const location = useLocation();
 
@@ -51,7 +53,12 @@ export const SEO = ({
     }
 
     // 4. Robots
-    setMetaTag('meta[name="robots"]', 'content', 'index, follow, max-image-preview:large', 'name');
+    setMetaTag(
+      'meta[name="robots"]',
+      'content',
+      noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+      'name'
+    );
 
     // 5. Theme color
     setMetaTag('meta[name="theme-color"]', 'content', '#f4f0e8', 'name');
@@ -112,7 +119,7 @@ export const SEO = ({
       alternateName: 'DISCREN Apparel Printing',
       description: 'B2B apparel and garment printing partner for clothing brands in Mumbai.',
       url: SITE_URL,
-      image: `${SITE_URL}/og-image.jpg`,
+      image: `${SITE_URL}/images/home-hero-image.webp`,
       telephone: '+919987635634',
       email: 'info.discren@gmail.com',
       priceRange: '₹₹',
@@ -158,7 +165,7 @@ export const SEO = ({
     ];
 
     scriptElement.textContent = JSON.stringify(combinedSchema, null, 2);
-  }, [title, description, schema, ogType, ogImage, ogImageAlt, canonicalPath, location]);
+  }, [title, description, schema, ogType, ogImage, ogImageAlt, canonicalPath, noIndex, location]);
 
   return null;
 };

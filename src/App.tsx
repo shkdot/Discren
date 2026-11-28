@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { SmoothScroll } from './components/SmoothScroll';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Navbar } from './components/Navbar';
@@ -15,13 +15,9 @@ const FAQ = lazy(() => import('./pages/FAQ').then((module) => ({ default: module
 const Contact = lazy(() => import('./pages/Contact').then((module) => ({ default: module.Contact })));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy').then((module) => ({ default: module.PrivacyPolicy })));
 const TermsConditions = lazy(() => import('./pages/TermsConditions').then((module) => ({ default: module.TermsConditions })));
-const Test001 = lazy(() => import('./pages/test001').then((module) => ({ default: module.Home })));
 const NotFound = lazy(() => import('./pages/NotFound').then((module) => ({ default: module.NotFound })));
 
 function AppContent() {
-  const location = useLocation();
-  const isTest001 = location.pathname === '/test001';
-
   return (
     <SmoothScroll disable={true}>
       <ScrollToTop />
@@ -43,7 +39,6 @@ function AppContent() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsConditions />} />
             <Route path="/terms-and-conditions" element={<TermsConditions />} />
-            <Route path="/test001" element={<Test001 />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

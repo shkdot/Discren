@@ -48,4 +48,5 @@ htmlcov/
 # Misc
 *.tgz
 *.zip
+src/pages/test001.tsx
 .DS_Store?

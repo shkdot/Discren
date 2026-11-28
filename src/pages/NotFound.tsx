@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/Button';
@@ -15,26 +15,12 @@ const destinations = [
 ];
 
 export const NotFound: React.FC = () => {
-  // A 404 must not be indexed. Reset on unmount so real pages stay indexable.
-  useEffect(() => {
-    let meta = document.querySelector('meta[name="robots"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'robots');
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', 'noindex, nofollow');
-
-    return () => {
-      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'index, follow');
-    };
-  }, []);
-
   return (
     <>
       <SEO
         title="Page Not Found — DISCREN Apparel Printing"
         description="The page you are looking for doesn't exist or may have been moved."
+        noIndex
       />
 
       <section className="relative bg-[#181715] text-white overflow-hidden border-b border-[#292722]">

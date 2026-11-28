@@ -19,6 +19,7 @@ export const TermsConditions: React.FC = () => {
         description="Terms & Conditions for using the DISCREN website and apparel printing services in Jogeshwari West, Mumbai. Pricing, payment terms (50% advance / 50% before dispatch), sampling, and order production guidelines."
         keywords="terms and conditions DISCREN, apparel printing commercial terms Mumbai, garment job work payment policy, sampling policy apparel printing"
         schema={termsSchema}
+        canonicalPath="/terms"
       />
 
       <PageHero

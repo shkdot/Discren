@@ -30,6 +30,7 @@ export const PrivacyPolicy: React.FC = () => {
         description="DISCREN Privacy Policy. Learn how we responsibly handle client inquiries, business details, tech packs, and communications for B2B apparel printing in Mumbai."
         keywords="privacy policy DISCREN, apparel client confidentiality Mumbai, tech pack privacy garment manufacturer"
         schema={privacySchema}
+        canonicalPath="/privacy"
       />
 
       <PageHero
