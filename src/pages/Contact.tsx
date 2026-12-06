@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SEO } from '../components/SEO';
-import { PageHero } from '../components/PageHero';
 import { ContactForm } from '../components/ContactForm';
 import { CTASection } from '../components/CTASection';
 import { companyData } from '../data/companyData';
-import { MapPin, Phone, Mail, MessageSquare } from 'lucide-react';
+import { ArrowDown, ArrowRight, CheckCircle2, MapPin, Phone, Mail, MessageSquare } from 'lucide-react';
 import { InstagramIcon } from '../components/Icons';
 
 /** What happens after an enquiry is submitted. */
@@ -31,6 +30,34 @@ const experienceLabel = companyData.experienceYears.toUpperCase();
 const heroEyebrow = `${experienceLabel} OF APPAREL PRINTING EXPERIENCE · ${companyData.area.toUpperCase()}, ${companyData.city.toUpperCase()}`;
 
 export const Contact: React.FC = () => {
+  const [heroMounted, setHeroMounted] = useState(false);
+  const [formVisible, setFormVisible] = useState(false);
+  const formSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setHeroMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const el = formSectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setFormVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setFormVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -20px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
@@ -74,146 +101,239 @@ export const Contact: React.FC = () => {
         schema={contactSchema}
       />
 
-      {/* Hero Section */}
-      <PageHero
-        eyebrow={heroEyebrow}
-        title="Let's Talk About Your Printing Requirement."
-        subtitle="Planning a new apparel collection, producing garments for your business, or looking for a printing partner for your next bulk order? Tell us what you're producing, how many pieces you need, what garment you're working with and what you want the finished print to look like."
-      >
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          <a href="#quote-form" className="inline-flex items-center justify-center min-h-[50px] px-7 rounded-full font-extrabold text-[14px] bg-[#1b1a18] text-white hover:bg-[#2c2a27] transition-all">
-            Request a Quote →
-          </a>
-          <a href={companyData.whatsappPlaceholder} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center min-h-[50px] px-7 rounded-full font-extrabold text-[14px] border border-[#181715] text-[#181715] hover:bg-[#181715] hover:text-white transition-all gap-2">
-            <MessageSquare className="w-4 h-4 text-[#c85d2f]" />
-            <span>WhatsApp Us →</span>
-          </a>
-        </div>
-      </PageHero>
-
-      {/* Main Content Area */}
-      <section id="quote-form" className="py-16 md:py-24 bg-[#f4f0e8]">
+      {/* ─────────────────────────────────────────────────────────────────────────────
+          SECTION 01 / CONTACT HERO — Zero-Image Typographic Split + Direct Desk
+      ───────────────────────────────────────────────────────────────────────────── */}
+      <section className="relative pt-24 pb-10 md:pt-28 md:pb-12 bg-[#f4f0e8] border-b border-[#d9d2c6]">
         <div className="container-custom">
-          
-          {/* Top Form + Location Info Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_0.8fr] gap-10 items-start mb-20">
-            {/* Interactive Form */}
-            <div>
-              <ContactForm />
+          {/* Top Hairline Meta Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-[#d9d2c6] text-[10px] uppercase tracking-[0.18em] font-extrabold text-[#756d63]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#c85d2f]" />
+              <span>{heroEyebrow}</span>
+            </span>
+            <span className="text-[#181715]">Direct B2B Desk · Mon–Sat 09:00–20:00</span>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            {/* Left: Editorial Display Typography & Actions */}
+            <div
+              className={`lg:col-span-7 transition-all duration-500 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+                heroMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              }`}
+            >
+              <h1 className="text-[clamp(38px,5.2vw,66px)] leading-[0.96] tracking-[-0.055em] font-extrabold text-[#181715] mb-4">
+                Let&apos;s Talk About
+                <span className="block text-[#c85d2f]">Your Print Run.</span>
+              </h1>
+
+              <p className="max-w-[560px] text-[15px] md:text-[16.5px] leading-relaxed text-[#514d47] mb-6">
+                Planning a new collection or bulk job-work order? Share your garment type, piece count, and target finish — we&apos;ll recommend the right ink system and timeline.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="#quote-form"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#181715] hover:bg-[#c85d2f] text-white px-5 py-2.5 text-[12.5px] font-extrabold transition-colors shadow-sm"
+                >
+                  <span>Request a Quote</span>
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={companyData.whatsappPlaceholder}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c9c0b2] bg-[#fbfaf6] hover:border-[#181715] text-[#181715] px-5 py-2.5 text-[12.5px] font-extrabold transition-colors"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#c85d2f]" />
+                  <span>WhatsApp Us</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#c85d2f]" />
+                </a>
+              </div>
             </div>
 
-            {/* Sidebar Contact & Location Cards */}
-            <div className="space-y-6">
-              {/* Production Unit & Nearby landmark */}
-              <div className="bg-[#fbfaf6] border border-[#d9d2c6] rounded-[24px] p-7 shadow-xs">
-                <div className="flex items-center gap-3 text-[#c85d2f] font-extrabold text-[12px] uppercase tracking-wider mb-4">
-                  <MapPin className="w-4 h-4" />
-                  <span>Our Location</span>
-                </div>
-                <h3 className="text-[22px] font-extrabold text-[#181715] mb-1">
-                  Based in Jogeshwari West, Mumbai
-                </h3>
-                <p className="text-[14px] text-[#6e6a63] leading-relaxed mb-4">
-                  Our apparel printing work is based in <strong>Jogeshwari West, Mumbai</strong>, making it convenient for clothing brands, garment businesses and local production partners to coordinate printing requirements with us.
-                </p>
-
-                <div className="space-y-2 pt-3 border-t border-[#d9d2c6] text-[13px]">
-                  <div className="flex justify-between">
-                    <span className="font-bold text-[#181715]">Location:</span>
-                    <span className="text-[#6e6a63]">Jogeshwari West, Mumbai</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-bold text-[#181715]">Nearby:</span>
-                    <span className="text-[#6e6a63]">Opposite Vijay Vishal Building</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-bold text-[#181715]">Business Type:</span>
-                    <span className="text-[#6e6a63]">B2B Apparel Printing</span>
-                  </div>
+            {/* Right: Zero-Image Direct Floor Desk Card */}
+            <div
+              style={{ transitionDelay: heroMounted ? '90ms' : '0ms' }}
+              className={`lg:col-span-5 transition-all duration-500 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+                heroMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              }`}
+            >
+              <div className="rounded-[20px] bg-[#fbfaf6] border border-[#d9d2c6] overflow-hidden shadow-xs">
+                <div className="px-5 py-3 border-b border-[#d9d2c6] flex items-center justify-between text-[10px] uppercase tracking-[0.16em] font-extrabold text-[#756d63]">
+                  <span>Direct Floor Desk</span>
+                  <span className="text-[#c85d2f]">Fastest Response</span>
                 </div>
 
-                <div className="pt-4 mt-2">
-                  <a
-                    href={companyData.googleMapsPlaceholder}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-[13px] font-extrabold text-[#181715] hover:text-[#c85d2f] transition-colors"
-                  >
-                    <span>Get Directions</span>
-                    <span className="text-[#c85d2f]">→</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Speak With Us Directly */}
-              <div className="bg-[#fbfaf6] border border-[#d9d2c6] rounded-[24px] p-7 shadow-xs space-y-4">
-                <div className="text-[#c85d2f] font-extrabold text-[12px] uppercase tracking-wider mb-1">
-                  Contact Us Directly
-                </div>
-                <h4 className="text-[18px] font-extrabold text-[#181715]">
-                  Prefer to Speak With Us Directly?
-                </h4>
-                <p className="text-[13px] text-[#6e6a63] leading-relaxed">
-                  For printing requirements that are easier to explain over a conversation, you can contact us directly and discuss the job with our team.
-                </p>
-
-                <div className="pt-3 border-t border-[#d9d2c6] flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#181715] flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-[#c85d2f]" />
-                    <span>WhatsApp</span>
-                  </span>
+                <div className="divide-y divide-[#e2dbd0] text-[13px]">
                   <a
                     href={companyData.whatsappPlaceholder}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[13px] font-extrabold text-[#c85d2f] hover:underline"
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-white transition-colors group"
                   >
-                    WhatsApp Us →
+                    <span className="inline-flex items-center gap-2.5 font-bold text-[#181715]">
+                      <MessageSquare className="w-4 h-4 text-[#c85d2f]" />
+                      <span>WhatsApp Desk</span>
+                    </span>
+                    <span className="text-[12px] font-extrabold text-[#c85d2f] group-hover:underline">
+                      Chat Now →
+                    </span>
+                  </a>
+
+                  <a
+                    href={companyData.phoneHref}
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-white transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2.5 font-bold text-[#181715]">
+                      <Phone className="w-4 h-4 text-[#6e6a63]" />
+                      <span>Phone</span>
+                    </span>
+                    <span className="text-[12.5px] font-semibold text-[#555047] tabular-nums">
+                      {companyData.phonePlaceholder}
+                    </span>
+                  </a>
+
+                  <a
+                    href={companyData.emailHref}
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-white transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2.5 font-bold text-[#181715]">
+                      <Mail className="w-4 h-4 text-[#6e6a63]" />
+                      <span>Email</span>
+                    </span>
+                    <span className="text-[12.5px] font-semibold text-[#555047]">
+                      {companyData.emailPlaceholder}
+                    </span>
+                  </a>
+
+                  <a
+                    href={companyData.googleMapsPlaceholder}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-white transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2.5 font-bold text-[#181715]">
+                      <MapPin className="w-4 h-4 text-[#6e6a63]" />
+                      <span>Production Unit</span>
+                    </span>
+                    <span className="text-[12px] font-semibold text-[#555047]">
+                      Jogeshwari West, Mumbai
+                    </span>
                   </a>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div className="pt-3 border-t border-[#d9d2c6] flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#181715] flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-[#6e6a63]" />
-                    <span>Phone</span>
-                  </span>
-                  <a href={companyData.phoneHref} className="text-[13px] text-[#6e6a63] font-medium hover:text-[#c85d2f] hover:underline">{companyData.phonePlaceholder}</a>
-                </div>
+      {/* ─────────────────────────────────────────────────────────────────────────────
+          SECTION 02 / QUOTE FORM & FLOOR UNIT SIDEBAR
+      ───────────────────────────────────────────────────────────────────────────── */}
+      <section id="quote-form" className="py-10 md:py-14 bg-[#f4f0e8] border-b border-[#d9d2c6] scroll-mt-16">
+        <div
+          ref={formSectionRef}
+          className={`container-custom transition-all duration-600 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+            formVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left: Interactive Quote Form */}
+            <div className="lg:col-span-7">
+              <ContactForm />
+            </div>
 
-                <div className="pt-3 border-t border-[#d9d2c6] flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#181715] flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-[#6e6a63]" />
-                    <span>Email</span>
-                  </span>
-                  <a href={companyData.emailHref} className="text-[13px] text-[#6e6a63] font-medium hover:text-[#c85d2f] hover:underline">{companyData.emailPlaceholder}</a>
-                </div>
-
-                <div className="pt-3 border-t border-[#d9d2c6] flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#181715] flex items-center gap-2">
-                    <InstagramIcon className="w-4 h-4 text-[#6e6a63]" />
-                    <span>Instagram</span>
+            {/* Right: Sticky Unit Location & Quote Prep Sidebar */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+              {/* Production Unit Card */}
+              <div className="rounded-[20px] bg-[#fbfaf6] border border-[#d9d2c6] p-5 md:p-6 shadow-xs">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#c85d2f]">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>Mumbai Production Unit</span>
                   </span>
                   <a
                     href={companyData.instagramPlaceholder}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[13px] text-[#6e6a63] hover:text-[#181715] font-medium"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6e6a63] hover:text-[#181715] transition-colors"
                   >
-                    @DISCREN
+                    <InstagramIcon className="w-3.5 h-3.5" />
+                    <span>@DISCREN</span>
+                  </a>
+                </div>
+
+                <h2 className="text-[20px] font-extrabold tracking-[-0.03em] text-[#181715] mb-1.5">
+                  Jogeshwari West, Mumbai
+                </h2>
+                <p className="text-[13px] text-[#555047] leading-relaxed mb-4">
+                  Convenient for Mumbai apparel brands, merchandisers, and garment units to drop off blanks, inspect strike-offs, and coordinate bulk dispatches.
+                </p>
+
+                <dl className="space-y-2 pt-3 border-t border-[#d9d2c6] text-[12.5px]">
+                  <div className="flex justify-between gap-3">
+                    <dt className="font-bold text-[#181715]">Landmark</dt>
+                    <dd className="text-[#555047] text-right">Opposite Vijay Vishal Building</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="font-bold text-[#181715]">Floor Hours</dt>
+                    <dd className="text-[#555047] text-right">Mon–Sat, 09:00–20:00</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="font-bold text-[#181715]">Order Scope</dt>
+                    <dd className="text-[#555047] text-right">B2B Job-Work (~50 to 1,000+ pcs)</dd>
+                  </div>
+                </dl>
+
+                <div className="pt-4 mt-4 border-t border-[#d9d2c6] flex items-center justify-between gap-3">
+                  <a
+                    href={companyData.googleMapsPlaceholder}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-[#181715] hover:text-[#c85d2f] transition-colors"
+                  >
+                    <span>Open in Google Maps</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#c85d2f]" />
+                  </a>
+                  <a
+                    href={companyData.whatsappPlaceholder}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[12px] font-extrabold text-[#c85d2f] hover:underline"
+                  >
+                    WhatsApp Location →
                   </a>
                 </div>
               </div>
 
-              {/* Checklist Card — condensed; the full detail lives in the enquiry helper below */}
-              <div className="bg-[#1b1a18] text-white rounded-[24px] p-7 space-y-3">
-                <div className="flex items-center gap-2 text-[#e37b4f] font-extrabold text-[12px] uppercase tracking-wider">
-                  <span>Before You Contact Us</span>
-                </div>
-                <p className="text-[13px] text-[#d1ccc4] leading-relaxed">
-                  Having <strong className="text-white">garment, quantity, artwork, printing method, finish and timeline</strong> ready helps us quote faster.
-                </p>
-                <p className="text-[12px] text-[#a8a39a]">
-                  You don't need to know everything in advance — share what you have and we'll discuss the rest.
+              {/* Quick Quote Prep Card */}
+              <div className="rounded-[20px] bg-[#141312] text-white border border-[#242220] p-5 md:p-6">
+                <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#e37b4f] mb-1.5">
+                  Faster Quotation
+                </span>
+                <h3 className="text-[17px] font-extrabold tracking-[-0.02em] text-white mb-3">
+                  Helpful Details to Include
+                </h3>
+
+                <ul className="grid grid-cols-2 gap-2 text-[11.5px] text-[#d1ccc4] mb-3.5">
+                  {[
+                    'Garment base',
+                    'Piece quantity',
+                    'Artwork file',
+                    'Ink / finish',
+                    'Print placement',
+                    'Target deadline',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#e37b4f] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="text-[11.5px] text-[#a9a49b] leading-relaxed pt-3 border-t border-white/10">
+                  Not sure which ink system suits your fabric? Share what you have and our floor team will recommend the best method.
                 </p>
               </div>
             </div>

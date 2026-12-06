@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
-import { PageHero } from '../components/PageHero';
 import { CTASection } from '../components/CTASection';
-import { Button } from '../components/Button';
 import { companyData } from '../data/companyData';
 import { Shield, Layers, Target, ArrowRight } from 'lucide-react';
 import Timeline from '../components/ui/timeline';
@@ -42,6 +41,13 @@ const principles = [
 ];
 
 export const About: React.FC = () => {
+  const [heroMounted, setHeroMounted] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setHeroMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   const stats = [
     { value: '25+', label: 'Years of experience' },
     { value: '~50', label: 'Starting MOQ' },
@@ -82,36 +88,92 @@ export const About: React.FC = () => {
         schema={aboutSchema}
       />
 
-      {/* Page Hero */}
-      <PageHero
-        title="About DISCREN"
-        subtitle="A dedicated B2B apparel printing partner for clothing brands, garment manufacturers, and apparel businesses based in Jogeshwari West, Mumbai."
-      >
-        <div className="flex flex-wrap gap-4 pt-2">
-          <Button to="/contact" variant="primary">
-            Discuss Your Production
-          </Button>
-          <Button to="/capabilities" variant="secondary">
-            Explore Capabilities
-          </Button>
-        </div>
+      {/* ─────────────────────────────────────────────────────────────────────────────
+          SECTION 01 / ABOUT HERO — Zero-Image Typographic Split + Heritage Ledger
+      ───────────────────────────────────────────────────────────────────────────── */}
+      <section className="relative pt-24 pb-10 md:pt-28 md:pb-12 bg-[#f4f0e8] border-b border-[#d9d2c6]">
+        <div className="container-custom">
+          {/* Top Hairline Meta Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-[#d9d2c6] text-[10px] uppercase tracking-[0.18em] font-extrabold text-[#756d63]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#c85d2f]" />
+              <span>00 / About DISCREN · Jogeshwari West, Mumbai</span>
+            </span>
+            <span className="text-[#181715]">25+ Years Heritage · B2B Job-Work</span>
+          </div>
 
-        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#d9d2c6] border border-[#d9d2c6] rounded-[20px] overflow-hidden max-w-[820px] mt-8">
-          {stats.map((stat) => (
-            <div key={stat.label} className="bg-[#fbfaf6] px-5 py-5">
-              <dt className="sr-only">{stat.label}</dt>
-              <dd>
-                <span className="block text-[26px] md:text-[30px] leading-none tracking-[-0.05em] font-extrabold text-[#181715]">
-                  {stat.value}
-                </span>
-                <span className="block mt-2 text-[11.5px] uppercase tracking-[0.1em] font-bold text-[#6e6a63]">
-                  {stat.label}
-                </span>
-              </dd>
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            {/* Left: Editorial Display Typography & Actions */}
+            <div
+              className={`lg:col-span-7 transition-all duration-500 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+                heroMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              }`}
+            >
+              <h1 className="text-[clamp(38px,5.2vw,66px)] leading-[0.96] tracking-[-0.055em] font-extrabold text-[#181715] mb-4">
+                Built for Brands.
+                <span className="block text-[#c85d2f]">Engineered for Bulk.</span>
+              </h1>
+
+              <p className="max-w-[560px] text-[15px] md:text-[16.5px] leading-relaxed text-[#514d47] mb-6">
+                A dedicated B2B apparel printing partner in Jogeshwari West, Mumbai — combining 25+ years of screen-printing craft with disciplined batch consistency.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#181715] hover:bg-[#c85d2f] text-white px-5 py-2.5 text-[12.5px] font-extrabold transition-colors shadow-sm"
+                >
+                  <span>Discuss Your Production</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  to="/capabilities"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c9c0b2] bg-[#fbfaf6] hover:border-[#181715] text-[#181715] px-5 py-2.5 text-[12.5px] font-extrabold transition-colors"
+                >
+                  <span>Explore Capabilities</span>
+                </Link>
+              </div>
             </div>
-          ))}
-        </dl>
-      </PageHero>
+
+            {/* Right: Zero-Image Studio Heritage Ledger */}
+            <div
+              style={{ transitionDelay: heroMounted ? '90ms' : '0ms' }}
+              className={`lg:col-span-5 transition-all duration-500 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+                heroMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              }`}
+            >
+              <div className="rounded-[20px] bg-[#fbfaf6] border border-[#d9d2c6] overflow-hidden shadow-xs">
+                <div className="px-5 py-3 border-b border-[#d9d2c6] flex items-center justify-between text-[10px] uppercase tracking-[0.16em] font-extrabold text-[#756d63]">
+                  <span>Studio Heritage</span>
+                  <span className="text-[#c85d2f]">Mumbai Floor</span>
+                </div>
+
+                <dl className="grid grid-cols-2 divide-x divide-y divide-[#e2dbd0]">
+                  {stats.map((stat) => (
+                    <div key={stat.label} className="px-5 py-4">
+                      <dt className="sr-only">{stat.label}</dt>
+                      <dd>
+                        <span className="block text-[26px] md:text-[30px] leading-none tracking-[-0.05em] font-extrabold text-[#181715] tabular-nums">
+                          {stat.value}
+                        </span>
+                        <span className="block mt-1.5 text-[10.5px] uppercase tracking-[0.1em] font-bold text-[#6e6a63]">
+                          {stat.label}
+                        </span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="px-5 py-2.5 bg-[#f4f0e8]/70 border-t border-[#d9d2c6] flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-bold text-[#555047]">
+                  <span>B2B Job-Work Only</span>
+                  <span>·</span>
+                  <span>Cut Panels &amp; Finished</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
           {/* 01 / OUR APPROACH — cream, sticky heading beside numbered rows */}
       <section className="py-20 md:py-28 bg-[#f4f0e8]">
