@@ -160,3 +160,56 @@ export const capabilitiesData: CapabilityItem[] = [
     badge: "Photo-Active"
   }
 ];
+
+export interface ScreenPrepStep {
+  step: string;
+  tag: string;
+  title: string;
+  desc: string;
+  note: string;
+}
+
+export const screenPrepSteps: ScreenPrepStep[] = [
+  {
+    step: "01",
+    tag: "Film Positive",
+    title: "Color Separation & Film Print",
+    desc: "Your artwork is separated into individual color channels and printed as opaque black film positives — one dedicated film for each screen.",
+    note: "Clean separations keep multi-color edges sharp."
+  },
+  {
+    step: "02",
+    tag: "Mesh Count",
+    title: "Mesh Selection & Frame Prep",
+    desc: "We match the mesh gauge to the ink system — open mesh for heavy puff, HD, or metallic inks, and tighter mesh for fine typography and halftones — then degrease the screen.",
+    note: "Right mesh = smooth ink deposit without clogging."
+  },
+  {
+    step: "03",
+    tag: "Photo-Emulsion",
+    title: "Emulsion Coating & Drying",
+    desc: "Light-sensitive photo-emulsion is coated evenly across both sides of the mesh in a controlled yellow-light room and dried completely flat.",
+    note: "Uniform coating prevents stencil breakdown during runs."
+  },
+  {
+    step: "04",
+    tag: "UV Exposure",
+    title: "UV Light Exposure",
+    desc: "The film positive is aligned onto the coated screen and exposed under UV light. Light hardens the background emulsion while the black artwork blocks light.",
+    note: "Exact exposure timing preserves fine linework."
+  },
+  {
+    step: "05",
+    tag: "Stencil Washout",
+    title: "Washout & Pin-Hole Touchup",
+    desc: "Water rinses away the unexposed artwork areas to open the print stencil. After drying, edges and any tiny pinholes are blocked out cleanly.",
+    note: "Only the intended graphic lets ink pass through."
+  },
+  {
+    step: "06",
+    tag: "Registration",
+    title: "Taping & Press Alignment",
+    desc: "Frame borders are taped to prevent ink seepage, and every screen is locked and registered on the print table so colors land in exact alignment.",
+    note: "Locks in consistent placement across the full batch."
+  }
+];

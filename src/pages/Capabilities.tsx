@@ -5,9 +5,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SEO } from '../components/SEO';
 import { CTASection } from '../components/CTASection';
+import { ScreenPreparationSection } from '../components/ScreenPreparationSection';
 import { capabilitiesData } from '../data/capabilitiesData';
 import { Button } from '../components/Button';
-import { ArrowRight, Layers, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowRight, Layers, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight, SlidersHorizontal, Pause, Play } from 'lucide-react';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -16,8 +17,13 @@ if (typeof window !== 'undefined') {
 export const Capabilities: React.FC = () => {
   const { hash } = useLocation();
   const [openId, setOpenId] = useState<string>('plastisol-printing');
+  const [isWorkbenchHovered, setIsWorkbenchHovered] = useState(false);
+  const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
+  const [isWorkbenchInView, setIsWorkbenchInView] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
+  const workbenchSectionRef = useRef<HTMLElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  const overviewGridRef = useRef<HTMLDivElement>(null);
 
   // Deep links from homepage (/capabilities#puff-printing) activate & scroll
   useEffect(() => {
@@ -56,6 +62,65 @@ export const Capabilities: React.FC = () => {
     const nextIndex = (currentIndex + 1) % capabilitiesData.length;
     setOpenId(capabilitiesData[nextIndex].id);
   }, [currentIndex]);
+
+  // Track whether Section 01 is in the viewport so timer/animation only run when visible
+  useEffect(() => {
+    const el = workbenchSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsWorkbenchInView(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-cycle production techniques every 3 seconds in Section 01 (only when in view, and paused on hover, manual pause, or reduced motion)
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !isWorkbenchInView ||
+      isWorkbenchHovered ||
+      isAutoPlayPaused
+    ) {
+      return;
+    }
+    const interval = window.setInterval(() => {
+      setOpenId((prevId) => {
+        const idx = capabilitiesData.findIndex((c) => c.id === prevId);
+        const nextIdx = (idx + 1) % capabilitiesData.length;
+        return capabilitiesData[nextIdx].id;
+      });
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [isWorkbenchInView, isWorkbenchHovered, isAutoPlayPaused, openId]);
+
+  // Lightweight scroll-triggered reveal for overview cards
+  useEffect(() => {
+    const root = overviewGridRef.current;
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.wt-reveal'));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    items.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const capabilitiesSchema = useMemo(() => capabilitiesData.map((cap) => ({
     '@context': 'https://schema.org',
@@ -173,7 +238,7 @@ export const Capabilities: React.FC = () => {
       </section>
 
       {/* 01 / Production Techniques Dossier Workbench — Active deck prevents rendering all 7 heavy DOMs simultaneously */}
-      <section id="capabilities-workbench" className="py-16 md:py-28 bg-[#f4f0e8] scroll-mt-20">
+      <section ref={workbenchSectionRef} id="capabilities-workbench" className="py-16 md:py-28 bg-[#f4f0e8] scroll-mt-20">
         <div className="container-custom">
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
@@ -190,13 +255,50 @@ export const Capabilities: React.FC = () => {
               </p>
             </div>
             
-            <div className="text-[12px] font-bold text-[#8a837a] uppercase tracking-wider shrink-0">
-              Showing 07 Studio Techniques
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsAutoPlayPaused((prev) => !prev)}
+                aria-pressed={isAutoPlayPaused}
+                className="inline-flex items-center gap-2 rounded-full border border-[#c9c0b2] bg-[#fbfaf6] hover:bg-white px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#181715] transition-colors shadow-sm"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isAutoPlayPaused || !isWorkbenchInView
+                      ? 'bg-[#8a837a]'
+                      : isWorkbenchHovered
+                        ? 'bg-[#e37b4f]'
+                        : 'bg-[#c85d2f] animate-pulse'
+                  }`}
+                />
+                <span>
+                  {isAutoPlayPaused
+                    ? 'Auto-Cycle Paused'
+                    : !isWorkbenchInView
+                      ? 'Waiting for View'
+                      : isWorkbenchHovered
+                        ? 'Paused on Hover'
+                        : 'Auto-Cycle · 3s'}
+                </span>
+                {isAutoPlayPaused ? (
+                  <Play className="w-3 h-3 text-[#c85d2f]" />
+                ) : (
+                  <Pause className="w-3 h-3 text-[#756d63]" />
+                )}
+              </button>
+
+              <div className="text-[12px] font-bold text-[#8a837a] uppercase tracking-wider">
+                Showing 07 Studio Techniques
+              </div>
             </div>
           </div>
 
           {/* Main Grid: Left Rail Selector + Right Active Console Deck */}
-          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div
+            className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+            onMouseEnter={() => setIsWorkbenchHovered(true)}
+            onMouseLeave={() => setIsWorkbenchHovered(false)}
+          >
             
             {/* Left Rail (Desktop Selector) */}
             <aside className="hidden lg:block lg:col-span-4 sticky top-28 space-y-2">
@@ -246,10 +348,21 @@ export const Capabilities: React.FC = () => {
                 <article 
                   key={currentCap.id}
                   id={currentCap.id}
-                  className="rounded-[24px] md:rounded-[32px] border border-[#d9d2c6] bg-[#fbfaf6] p-6 md:p-8 lg:p-10 shadow-[0_16px_45px_rgba(77,61,43,0.06)] animate-fade-in"
+                  className="relative overflow-hidden rounded-[24px] md:rounded-[32px] border border-[#d9d2c6] bg-[#fbfaf6] p-6 md:p-8 lg:p-10 shadow-[0_16px_45px_rgba(77,61,43,0.06)] animate-stage-fade-in lg:min-h-[880px] flex flex-col justify-between"
                 >
+                  {/* 3-second auto-cycle progress bar */}
+                  <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-[#ece5d8]">
+                    <div
+                      key={`progress-${currentCap.id}`}
+                      className="h-full bg-[#c85d2f] animate-bar-progress"
+                      style={{
+                        animationPlayState: !isWorkbenchInView || isWorkbenchHovered || isAutoPlayPaused ? 'paused' : 'running',
+                      }}
+                    />
+                  </div>
+
                   {/* Top Badges & Meta */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#d9d2c6]">
+                  <div className="stage-rise flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#d9d2c6]">
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-[#c85d2f] text-white text-[10.5px] font-extrabold px-3 py-1 uppercase tracking-wider">
                         Stage {currentCap.num}
@@ -267,7 +380,7 @@ export const Capabilities: React.FC = () => {
                   </div>
 
                   {/* Title & Description */}
-                  <div className="mt-6">
+                  <div className="mt-6 stage-rise stage-delay-1">
                     <h3 className="text-[clamp(26px,3.2vw,40px)] leading-[1.08] tracking-[-0.04em] font-extrabold text-[#181715]">
                       {currentCap.title}
                     </h3>
@@ -277,7 +390,7 @@ export const Capabilities: React.FC = () => {
                   </div>
 
                   {/* Visual Specimen + Metric Badges */}
-                  <div className="mt-7 grid md:grid-cols-12 gap-5 items-stretch">
+                  <div className="mt-7 grid md:grid-cols-12 gap-5 items-stretch stage-rise stage-delay-2">
                     <div className="md:col-span-7 relative aspect-[16/10] md:aspect-auto min-h-[240px] rounded-[20px] overflow-hidden bg-[#242220] border border-[#d9d2c6] group">
                       <img
                         src={currentCap.image}
@@ -320,12 +433,12 @@ export const Capabilities: React.FC = () => {
 
                       <div className="col-span-2 md:col-span-1 rounded-[15px] border border-[#d9d2c6] bg-[#f4f0e8] p-3.5 flex flex-col justify-center">
                         <span className="text-[10px] uppercase tracking-[0.14em] font-extrabold text-[#756d63]">
-                          Wash Fastness
+                          Curing &amp; Wash Check
                         </span>
                         <span className="text-[17px] font-extrabold text-[#181715] mt-0.5">
-                          50+ Commercial Cycles
+                          2–3 Wash Cycles
                         </span>
-                        <span className="text-[11px] text-[#6e6a63]">Heat tunnel cured at 160°C+</span>
+                        <span className="text-[11px] text-[#6e6a63]">Heat-press cured finish</span>
                       </div>
                     </div>
                   </div>
@@ -443,13 +556,14 @@ export const Capabilities: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
-            {capabilitiesData.map((cap) => (
+          <div ref={overviewGridRef} className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+            {capabilitiesData.map((cap, idx) => (
               <button
                 key={cap.id}
                 type="button"
                 onClick={() => handleIndexClick(cap.id)}
-                className="group text-left rounded-[18px] overflow-hidden bg-[#242220] border border-white/10 hover:border-[#e37b4f]/70 transition-colors duration-300 flex flex-col"
+                style={{ transitionDelay: `${idx * 55}ms` }}
+                className="wt-reveal group text-left rounded-[18px] overflow-hidden bg-[#242220] border border-white/10 hover:border-[#e37b4f]/70 flex flex-col"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[#181715]">
                   <img
@@ -476,6 +590,9 @@ export const Capabilities: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 02 / Screen Preparation — Interactive 6-Step Studio Simulation */}
+      <ScreenPreparationSection />
 
       <CTASection />
     </>
