@@ -23,7 +23,9 @@ export const Capabilities: React.FC = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const workbenchSectionRef = useRef<HTMLElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
-  const overviewGridRef = useRef<HTMLDivElement>(null);
+  const sideBySideRef = useRef<HTMLElement>(null);
+  const stackCounterRef = useRef<HTMLSpanElement>(null);
+  const stackProgressRef = useRef<HTMLDivElement>(null);
 
   // Deep links from homepage (/capabilities#puff-printing) activate & scroll
   useEffect(() => {
@@ -98,29 +100,74 @@ export const Capabilities: React.FC = () => {
     return () => clearInterval(interval);
   }, [isWorkbenchInView, isWorkbenchHovered, isAutoPlayPaused, openId]);
 
-  // Lightweight scroll-triggered reveal for overview cards
-  useEffect(() => {
-    const root = overviewGridRef.current;
-    if (!root) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>('.wt-reveal'));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
+  // Pinned stacked-card deck for Side by Side section on desktop (cards slide in from right & stack)
+  useGSAP(
+    () => {
+      const section = sideBySideRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const cards = gsap.utils.toArray<HTMLElement>('.sbs-stack-card', section);
+        if (cards.length <= 1) return;
+
+        gsap.set(cards, { force3D: true, transformOrigin: 'center center' });
+        gsap.set(cards.slice(1), { xPercent: 108, opacity: 0 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${(cards.length - 1) * 380}`,
+            pin: true,
+            scrub: 1.1,
+            anticipatePin: 1,
+            fastScrollEnd: true,
+            onUpdate: (self) => {
+              const idx = Math.min(
+                cards.length - 1,
+                Math.round(self.progress * (cards.length - 1))
+              );
+              if (stackCounterRef.current) {
+                stackCounterRef.current.textContent = `${String(idx + 1).padStart(2, '0')} / 07`;
+              }
+              if (stackProgressRef.current) {
+                const pct = ((idx + 1) / cards.length) * 100;
+                stackProgressRef.current.style.width = `${pct}%`;
+              }
+            },
+          },
         });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-    items.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+
+        cards.forEach((card, idx) => {
+          if (idx === 0) return;
+          const prevCard = cards[idx - 1];
+          tl.to(
+            card,
+            {
+              xPercent: 0,
+              opacity: 1,
+              duration: 1,
+              ease: 'none',
+            },
+            idx - 1
+          ).to(
+            prevCard,
+            {
+              scale: 0.96,
+              opacity: 0.3,
+              duration: 1,
+              ease: 'none',
+            },
+            idx - 1
+          );
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sideBySideRef }
+  );
 
   const capabilitiesSchema = useMemo(() => capabilitiesData.map((cap) => ({
     '@context': 'https://schema.org',
@@ -541,52 +588,154 @@ export const Capabilities: React.FC = () => {
         </div>
       </section>
 
-      {/* Dark comparison band — breaks the cream and answers "which method?" at a glance */}
-      <section className="py-16 md:py-24 bg-[#1b1a18] text-white">
-        <div className="container-custom">
-          <div className="max-w-[640px] mb-12">
-            <div className="text-[11px] tracking-[0.14em] uppercase text-[#e37b4f] font-extrabold mb-3">
-              SIDE BY SIDE
-            </div>
-            <h2 className="text-[clamp(30px,4.4vw,48px)] leading-[1.05] tracking-[-0.05em] font-extrabold mb-4">
-              Every Capability, One Glance.
-            </h2>
-            <p className="text-[16px] md:text-[17px] text-[#d1ccc4] leading-relaxed">
-              Not sure which method suits your garment? Send us the artwork and fabric details — we'll recommend the approach that matches the result you're after.
-            </p>
-          </div>
+      {/* Dark comparison band — Pinned Left Info + Stacked Cards Sliding From Right */}
+      <section ref={sideBySideRef} className="relative py-16 md:py-24 lg:py-0 lg:min-h-screen flex items-center bg-[#1b1a18] text-white border-t border-white/10 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle_at_center,rgba(200,93,47,0.12),transparent_70%)]"
+        />
+        <div className="container-custom relative z-10 w-full">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column: Fixed Heading, Description & Bullet Points */}
+            <div className="lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[10px] tracking-[0.16em] uppercase text-[#e37b4f] font-extrabold mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#e37b4f] animate-pulse" />
+                <span>Side by Side · 07 Techniques</span>
+              </div>
 
-          <div ref={overviewGridRef} className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
-            {capabilitiesData.map((cap, idx) => (
-              <button
-                key={cap.id}
-                type="button"
-                onClick={() => handleIndexClick(cap.id)}
-                style={{ transitionDelay: `${idx * 55}ms` }}
-                className="wt-reveal group text-left rounded-[18px] overflow-hidden bg-[#242220] border border-white/10 hover:border-[#e37b4f]/70 flex flex-col"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-[#181715]">
-                  <img
-                    src={cap.image}
-                    alt={cap.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover opacity-70 transition-all duration-700 group-hover:scale-105 group-hover:opacity-95"
-                  />
-                </div>
-                <div className="p-5 flex flex-col flex-1">
-                  <span className="text-[11px] font-extrabold tracking-wider text-[#e37b4f]">{cap.num}</span>
-                  <h3 className="text-[17px] tracking-[-0.03em] font-extrabold text-white mt-1.5 mb-2.5 transition-colors group-hover:text-[#e37b4f]">
-                    {cap.title}
-                  </h3>
-                  <p className="text-[12.5px] text-[#a9a49b] leading-relaxed mb-4">{cap.shortDesc}</p>
-                  <span className="mt-auto pt-3 border-t border-white/10 flex items-center justify-between text-[11.5px] font-extrabold text-[#e37b4f]">
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              <h2 className="text-[clamp(30px,4.2vw,46px)] leading-[1.05] tracking-[-0.05em] font-extrabold mb-4">
+                Every Capability, One Glance.
+              </h2>
+
+              <p className="text-[15.5px] md:text-[16.5px] text-[#d1ccc4] leading-relaxed mb-6">
+                Scroll to stack through all seven studio ink systems. Compare finishes and compatible fabrics, or click any card to inspect full specs in the workbench above.
+              </p>
+
+              <ul className="space-y-3 text-[13.5px] text-[#d1ccc4] mb-7 border-t border-white/10 pt-5">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#e37b4f] shrink-0 mt-0.5" />
+                  <span>From breathable zero-hand water-based &amp; discharge to 3D puff and high-density silicone.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#e37b4f] shrink-0 mt-0.5" />
+                  <span>Matched to cottons, fleece, blends, and activewear substrates on our Mumbai floor.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#e37b4f] shrink-0 mt-0.5" />
+                  <span>Heat-press cured with 2–3 wash-cycle inspection before bulk dispatch.</span>
+                </li>
+              </ul>
+
+              {/* Stack Progress + Action */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+                <div className="hidden lg:flex items-center gap-3">
+                  <span
+                    ref={stackCounterRef}
+                    className="text-[12px] font-extrabold tracking-wider text-[#e37b4f] tabular-nums"
+                  >
+                    01 / 07
                   </span>
+                  <div className="w-28 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      ref={stackProgressRef}
+                      className="h-full rounded-full bg-[#e37b4f] transition-[width] duration-200 ease-out"
+                      style={{ width: `${(1 / capabilitiesData.length) * 100}%` }}
+                    />
+                  </div>
                 </div>
-              </button>
-            ))}
+
+                <Link
+                  to="/contact?method=Need%20Recommendation"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] hover:border-[#e37b4f]/70 px-5 py-2.5 text-[12px] font-extrabold text-white transition-all duration-300"
+                >
+                  <span>Ask for Method Advice</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#e37b4f]" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: Stacked Card Deck (cards slide in from right & stack one upon another) */}
+            <div className="lg:col-span-7">
+              <div className="flex flex-col gap-4 lg:block lg:relative lg:h-[460px] lg:w-full">
+                {capabilitiesData.map((cap, idx) => {
+                  const isSelected = openId === cap.id;
+                  return (
+                    <button
+                      key={cap.id}
+                      type="button"
+                      onClick={() => handleIndexClick(cap.id)}
+                      style={{ zIndex: idx + 1 }}
+                      className={`sbs-stack-card group w-full text-left rounded-[24px] overflow-hidden bg-[#242220] border shadow-[0_14px_34px_rgba(0,0,0,0.4)] will-change-transform lg:absolute lg:inset-0 flex flex-col sm:flex-row ${
+                        isSelected
+                          ? 'border-[#e37b4f]/80'
+                          : 'border-white/15 hover:border-[#e37b4f]/70'
+                      }`}
+                    >
+                      {/* Card Image */}
+                      <div className="relative sm:w-[44%] aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#181715]">
+                        <img
+                          src={cap.image}
+                          alt={cap.title}
+                          decoding="async"
+                          className="w-full h-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#181715]/80 via-transparent to-black/30 pointer-events-none" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <span className="inline-flex h-8 px-3 items-center justify-center rounded-full bg-black/80 text-[12px] font-extrabold tracking-wider text-[#e37b4f] border border-white/10">
+                            {cap.num}
+                          </span>
+                          {cap.badge && (
+                            <span className="rounded-full bg-black/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#e8e3da] border border-white/10">
+                              {cap.badge}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Card Content */}
+                      <div className="p-6 md:p-7 flex flex-col justify-between flex-1">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-2.5">
+                            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#e37b4f]">
+                              Technique {cap.num} of 07
+                            </span>
+                            {isSelected && (
+                              <span className="rounded-full bg-[#c85d2f]/20 border border-[#e37b4f]/40 px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#e37b4f]">
+                                Active in Workbench
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="text-[22px] md:text-[26px] tracking-[-0.03em] font-extrabold text-white mb-3 transition-colors group-hover:text-[#e37b4f]">
+                            {cap.title}
+                          </h3>
+
+                          <p className="text-[13.5px] md:text-[14.5px] text-[#c2bcaf] leading-relaxed mb-5">
+                            {cap.shortDesc}
+                          </p>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {cap.suitableFabrics.slice(0, 3).map((fabric) => (
+                              <span
+                                key={fabric}
+                                className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-[#d1ccc4]"
+                              >
+                                {fabric}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-[12.5px] font-extrabold text-[#e37b4f]">
+                          <span>Inspect Full Specs in Workbench</span>
+                          <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -1,4 +1,5 @@
-import React, { useState, FormEvent } from 'react';
+import React, { useState, useEffect, FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { companyData } from '../data/companyData';
@@ -22,17 +23,43 @@ interface FormErrors {
   quantity?: string;
 }
 
+const PRINTING_METHODS = [
+  'Plastisol Printing',
+  'Water-Based Printing',
+  'Discharge Printing',
+  'High-Density',
+  'Puff Printing',
+  'Metallic / Foil Printing',
+  'Reflective / Glow Printing',
+  'Cut Panel Printing',
+  'Finished Garments',
+  'Need Recommendation',
+] as const;
+
 export const ContactForm: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState<FormData>({
     name: '',
     company: '',
     phone: '',
     email: '',
-    printingMethod: 'Screen Printing',
+    printingMethod: 'Water-Based Printing',
     quantity: '100–500 pcs',
     garmentType: 'Finished T-Shirts',
     message: '',
   });
+
+  useEffect(() => {
+    const methodParam = searchParams.get('method');
+    if (!methodParam) return;
+    const normalized = methodParam.toLowerCase();
+    const matched = PRINTING_METHODS.find(
+      (m) => m.toLowerCase() === normalized || normalized.includes(m.toLowerCase())
+    );
+    if (matched) {
+      setFormData((prev) => ({ ...prev, printingMethod: matched }));
+    }
+  }, [searchParams]);
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -100,7 +127,7 @@ export const ContactForm: React.FC = () => {
     const endpoint = import.meta.env.VITE_FORM_ENDPOINT;
     const web3Key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
-    // Preferred: Web3Forms — emails the configured inbox (info.discren@gmail.com).
+    // 1. Web3Forms (when VITE_WEB3FORMS_ACCESS_KEY is configured).
     if (web3Key) {
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
@@ -123,10 +150,12 @@ export const ContactForm: React.FC = () => {
         setIsSubmitted(true);
         return;
       } catch (err) {
-        console.error('Web3Forms delivery failed — falling back to mail client.', err);
+        console.error('Web3Forms delivery failed — trying direct inbox relay.', err);
       }
-    } else if (endpoint) {
-      // Generic JSON form endpoint (Formspree / Getform / etc.).
+    }
+
+    // 2. Custom form endpoint (when VITE_FORM_ENDPOINT is configured).
+    if (endpoint) {
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -145,11 +174,43 @@ export const ContactForm: React.FC = () => {
         setIsSubmitted(true);
         return;
       } catch (err) {
-        console.error('Form endpoint failed — falling back to mail client.', err);
+        console.error('Form endpoint failed — trying direct inbox relay.', err);
       }
     }
 
-    // Fallback: open the visitor's mail client addressed to the DISCREN inbox.
+    // 3. Default zero-config relay: FormSubmit AJAX directly to info.discren@gmail.com.
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(companyData.emailPlaceholder)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: subject,
+          _replyto: enquiry.email,
+          _template: 'table',
+          _captcha: 'false',
+          Name: enquiry.name,
+          Company: enquiry.company || 'N/A',
+          Phone: enquiry.phone,
+          Email: enquiry.email,
+          'Printing Method': enquiry.printingMethod,
+          'Approx Quantity': enquiry.quantity,
+          'Garment Format': enquiry.garmentType,
+          Requirement: enquiry.message || 'N/A',
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || (data && data.success === 'false')) {
+        throw new Error(data?.message || `FormSubmit responded ${res.status}`);
+      }
+      setSentVia('endpoint');
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+      return;
+    } catch (err) {
+      console.error('FormSubmit delivery failed — falling back to mail client.', err);
+    }
+
+    // 4. Offline / network fallback: open the visitor's mail client addressed to info.discren@gmail.com.
     window.location.href = `${companyData.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     setSentVia('mail');
@@ -221,7 +282,7 @@ export const ContactForm: React.FC = () => {
               company: '',
               phone: '',
               email: '',
-              printingMethod: 'Screen Printing',
+              printingMethod: 'Water-Based Printing',
               quantity: '100–500 pcs',
               garmentType: 'Finished T-Shirts',
               message: '',

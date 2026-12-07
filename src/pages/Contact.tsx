@@ -16,16 +16,6 @@ const nextSteps = [
   { title: 'Production Execution', text: 'The approved requirement moves into production, continuously observed so issues can be addressed as they arise.' },
 ];
 
-/** Details that speed up a quote — mirrors the client checklist on the Process page. */
-const enquiryHelper = [
-  { title: 'Garment', text: 'What are you printing on? T-shirts, polos, hoodies, shirts, sportswear, uniforms or another garment.' },
-  { title: 'Quantity', text: 'Approximate number of pieces you need printed (e.g. ~50, 100, 500, 1,000+ pieces).' },
-  { title: 'Artwork', text: 'Share the design you\'re planning to print, along with any relevant colour or placement details.' },
-  { title: 'Printing Requirement', text: 'Tell us the method or finish you have in mind — plastisol, water-based, discharge, puff, high-density, metallic/foil, or reflective — or ask for guidance.' },
-  { title: 'Timeline', text: 'Mention when you need production completed, particularly for collection launches or deadlines.' },
-  { title: 'Anything Specific', text: 'Include any details that affect the job, such as cut panels, finished garments, or fabric composition.' },
-];
-
 const experienceLabel = companyData.experienceYears.toUpperCase();
 const heroEyebrow = `${experienceLabel} OF APPAREL PRINTING EXPERIENCE · ${companyData.area.toUpperCase()}, ${companyData.city.toUpperCase()}`;
 
@@ -341,70 +331,57 @@ export const Contact: React.FC = () => {
         </div>
       </section>
 
-      {/* 01 / WHAT HAPPENS NEXT — inverted band to break the cream */}
-      <section className="py-20 md:py-28 bg-[#1b1a18] text-white">
+      {/* 01 / WHAT HAPPENS NEXT — redesigned compact 6-step production roadmap */}
+      <section className="py-16 md:py-24 bg-[#1b1a18] text-white border-t border-white/10">
         <div className="container-custom">
-          <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-start">
-            <div className="lg:sticky lg:top-28">
-              <div className="text-[11px] tracking-[0.14em] uppercase text-[#e37b4f] font-extrabold mb-3">
-                01 / WHAT HAPPENS NEXT
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
+            <div className="max-w-[640px]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#e37b4f]" />
+                01 / What Happens Next
               </div>
-              <h2 className="text-[clamp(28px,4vw,44px)] leading-[1.05] tracking-[-0.05em] font-extrabold mb-4">
+              <h2 className="text-[clamp(28px,4vw,44px)] leading-[1.05] tracking-[-0.05em] font-extrabold">
                 From Enquiry to a Clear Production Plan.
               </h2>
-              <p className="text-[16px] text-[#d1ccc4] leading-relaxed max-w-[440px]">
-                Once you send us your requirement, we first look at the details you've provided and understand what you're trying to produce.
+              <p className="mt-3 text-[15px] md:text-[16px] text-[#c2bcaf] leading-relaxed">
+                Once you send us your requirement, our Mumbai floor team reviews the specifications and walks you through each stage before bulk production begins.
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-x-10 gap-y-9">
-              {nextSteps.map((step, i) => (
-                <div key={step.title} className="border-t border-white/15 pt-5">
-                  <span className="block text-[11px] font-extrabold tracking-[0.14em] text-[#e37b4f] mb-2.5">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="text-[18px] tracking-[-0.03em] font-extrabold text-white mb-2 leading-snug">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider text-[#d1ccc4] shrink-0 self-start md:self-auto">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#e37b4f]" />
+              <span>6-Step Onboarding</span>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {nextSteps.map((step, i) => (
+              <div
+                key={step.title}
+                className="group rounded-[20px] border border-white/10 bg-[#22201d] p-6 transition-all duration-300 hover:border-[#e37b4f]/60 hover:bg-[#272421] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#c85d2f]/20 text-[12px] font-extrabold tracking-wider text-[#e37b4f] group-hover:bg-[#c85d2f] group-hover:text-white transition-colors">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="h-[1px] flex-1 bg-white/10 group-hover:bg-[#e37b4f]/35 transition-colors" />
+                  </div>
+
+                  <h3 className="text-[17.5px] tracking-[-0.03em] font-extrabold text-white mb-2 leading-snug">
                     {step.title}
                   </h3>
-                  <p className="text-[14px] text-[#a9a49b] leading-relaxed">{step.text}</p>
+                  <p className="text-[13.5px] text-[#a9a49b] leading-relaxed">
+                    {step.text}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-          {/* 02 / ENQUIRY HELPER — sand band, hairline list rather than another card grid */}
-      <section className="py-20 md:py-28 bg-[#e7dfd2] border-y border-[#c9c0b2]">
-        <div className="container-custom">
-          <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-start">
-            <div className="lg:sticky lg:top-28">
-              <div className="text-[11px] tracking-[0.14em] uppercase text-[#c85d2f] font-extrabold mb-3">
-                02 / ENQUIRY HELPER
               </div>
-              <h2 className="text-[clamp(28px,4vw,44px)] leading-[1.05] tracking-[-0.05em] font-extrabold text-[#181715] mb-4">
-                Make Your Enquiry Easier.
-              </h2>
-              <p className="text-[16px] text-[#5f5951] leading-relaxed max-w-[440px]">
-                You don't need to have every production detail finalized before contacting us. Having the following ready helps us understand your requirement more quickly.
-              </p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-3">
-              {enquiryHelper.map((item, i) => (
-                <div key={item.title} className="rounded-[18px] bg-[#fbfaf6] border border-[#c9c0b2] p-6">
-                  <span className="block text-[11px] font-extrabold tracking-[0.14em] text-[#c85d2f] mb-2.5">
-                    {String(i + 1).padStart(2, '0')} — {item.title}
-                  </span>
-                  <p className="text-[13.5px] text-[#5f5951] leading-relaxed">{item.text}</p>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-          {/* Final CTA Banner */}
+      {/* Final CTA Banner */}
       <CTASection
         kicker={heroEyebrow}
         title="Ready to Discuss Your Requirement?"
