@@ -505,6 +505,15 @@ export const Home: React.FC = () => {
             { id: "stage-06", order: 6, title: "06 · Quality Control", content: "Individual piece-by-piece inspection for registration accuracy, cure completion, and cleanliness." },
           ]}
         />
+        <div className="container-custom pb-14 flex justify-center">
+          <Link
+            to="/process"
+            className="inline-flex items-center gap-2 text-[14px] font-extrabold text-[#181715] hover:text-[#c85d2f] transition-colors"
+          >
+            <span>Explore the complete production process</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </section>
 
       <WorkShowcase />
@@ -587,11 +596,18 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Compact CTA */}
-            <div className="wt-reveal mt-8 flex justify-center" style={{ transitionDelay: '220ms' }}>
+            <div className="wt-reveal mt-8 flex flex-wrap items-center justify-center gap-6" style={{ transitionDelay: '220ms' }}>
               <Button to="/contact" variant="primary" className="gap-2">
                 <span>Start a Conversation</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 text-[14px] font-extrabold text-[#181715] hover:text-[#c85d2f] transition-colors"
+              >
+                <span>About DISCREN Studio</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </div>
@@ -625,6 +641,46 @@ export const Home: React.FC = () => {
               {selectedFaqs.map((faq, idx) => (
                 <FAQItem key={faq.id} item={faq} defaultOpen={idx === 0} />
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SEO Internal Link Directory — helps Googlebot discover all pages organically from homepage */}
+      <section className="py-14 bg-[#f4f0e8] border-t border-[#d9d2c6]">
+        <div className="container-custom">
+          <div className="rounded-[20px] bg-[#1b1a18] text-white p-8 md:p-12 border border-white/10">
+            <div className="max-w-2xl mb-8">
+              <span className="text-[10px] uppercase tracking-[0.2em] font-extrabold text-[#e37b4f] mb-2 block">DISCREN Directory</span>
+              <h3 className="text-[22px] md:text-[28px] font-extrabold tracking-tight">B2B Apparel Printing & Services Navigator</h3>
+              <p className="text-[14px] text-[#b8b4ab] mt-2">
+                Explore our full range of professional garment printing capabilities, production steps, and studio resources in Jogeshwari West, Mumbai.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-[14px]">
+              <div>
+                <h4 className="text-[11px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-3">Core Pages</h4>
+                <ul className="space-y-2 text-[#d1ccc4]">
+                  <li><Link to="/about" className="hover:text-white transition-colors">About DISCREN Studio</Link></li>
+                  <li><Link to="/capabilities" className="hover:text-white transition-colors">Capabilities Overview</Link></li>
+                  <li><Link to="/work" className="hover:text-white transition-colors">Our Production Work</Link></li>
+                  <li><Link to="/process" className="hover:text-white transition-colors">7-Stage Process</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-3">Plan a Project</h4>
+                <ul className="space-y-2 text-[#d1ccc4]">
+                  <li><Link to="/faq" className="hover:text-white transition-colors">FAQ & Guidelines</Link></li>
+                  <li><Link to="/contact" className="hover:text-white transition-colors">Request a Quote</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-3">Policies</h4>
+                <ul className="space-y-2 text-[#d1ccc4]">
+                  <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link to="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
