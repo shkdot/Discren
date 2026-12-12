@@ -657,7 +657,7 @@ export const Home: React.FC = () => {
                 Explore our full range of professional garment printing capabilities, production steps, and studio resources in Jogeshwari West, Mumbai.
               </p>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-[14px]">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-[14px]">
               <div>
                 <h4 className="text-[11px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-3">Core Pages</h4>
                 <ul className="space-y-2 text-[#d1ccc4]">
@@ -679,6 +679,18 @@ export const Home: React.FC = () => {
                 <ul className="space-y-2 text-[#d1ccc4]">
                   <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link to="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-[11px] uppercase tracking-[0.16em] font-extrabold text-[#e37b4f] mb-3">Printing Methods</h4>
+                <ul className="space-y-2 text-[#d1ccc4]">
+                  <li><Link to="/capabilities#plastisol-printing" className="hover:text-white transition-colors">Plastisol Screen Printing Mumbai</Link></li>
+                  <li><Link to="/capabilities#water-based-printing" className="hover:text-white transition-colors">Water-Based Soft-Hand Printing</Link></li>
+                  <li><Link to="/capabilities#discharge-printing" className="hover:text-white transition-colors">Discharge Printing on Dark Cotton</Link></li>
+                  <li><Link to="/capabilities#high-density" className="hover:text-white transition-colors">High-Density 3D Printing</Link></li>
+                  <li><Link to="/capabilities#puff-printing" className="hover:text-white transition-colors">Puff Printing</Link></li>
+                  <li><Link to="/capabilities#metallic-foil-printing" className="hover:text-white transition-colors">Metallic & Foil Printing</Link></li>
+                  <li><Link to="/capabilities#reflective-glow-printing" className="hover:text-white transition-colors">Glow & Reflective Printing</Link></li>
                 </ul>
               </div>
             </div>

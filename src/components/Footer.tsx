@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
             <h4 className="text-[10px] uppercase tracking-[0.16em] font-extrabold text-white mb-5">Explore</h4>
             <ul className="space-y-3">
               <li><Link to="/" className={footerLinkClass}>Home</Link></li>
-              <li><Link to="/services" className={footerLinkClass}>All Services</Link></li>
+              <li><Link to="/capabilities" className={footerLinkClass}>All Printing Services</Link></li>
               <li><Link to="/about" className={footerLinkClass}>About DISCREN</Link></li>
               <li><Link to="/capabilities" className={footerLinkClass}>Capabilities Overview</Link></li>
               <li><Link to="/work" className={footerLinkClass}>Our Work</Link></li>
@@ -73,13 +73,13 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-[10px] uppercase tracking-[0.16em] font-extrabold text-white mb-5">Printing Methods</h4>
             <ul className="space-y-3">
-              <li><Link to="/plastisol-printing-mumbai" className={footerLinkClass}>Plastisol Screen Printing</Link></li>
-              <li><Link to="/water-based-printing-mumbai" className={footerLinkClass}>Water-Based Printing</Link></li>
-              <li><Link to="/discharge-printing-mumbai" className={footerLinkClass}>Discharge Printing on Cotton</Link></li>
-              <li><Link to="/puff-printing-mumbai" className={footerLinkClass}>3D Puff Printing</Link></li>
-              <li><Link to="/high-density-printing-mumbai" className={footerLinkClass}>High-Density Silicone (HD)</Link></li>
-              <li><Link to="/foil-printing-mumbai" className={footerLinkClass}>Metallic Foil Printing</Link></li>
-              <li><Link to="/cut-panel-printing-mumbai" className={footerLinkClass}>Cut Panel Printing</Link></li>
+              <li><Link to="/capabilities#plastisol-printing" className={footerLinkClass}>Plastisol Screen Printing</Link></li>
+              <li><Link to="/capabilities#water-based-printing" className={footerLinkClass}>Water-Based Printing</Link></li>
+              <li><Link to="/capabilities#discharge-printing" className={footerLinkClass}>Discharge Printing on Cotton</Link></li>
+              <li><Link to="/capabilities#puff-printing" className={footerLinkClass}>3D Puff Printing</Link></li>
+              <li><Link to="/capabilities#high-density" className={footerLinkClass}>High-Density Silicone (HD)</Link></li>
+              <li><Link to="/capabilities#metallic-foil-printing" className={footerLinkClass}>Metallic Foil Printing</Link></li>
+              <li><Link to="/capabilities#reflective-glow-printing" className={footerLinkClass}>Glow &amp; Reflective Printing</Link></li>
             </ul>
           </div>
 
