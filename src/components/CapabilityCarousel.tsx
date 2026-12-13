@@ -76,7 +76,7 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
               type="button"
               onClick={() => goTo(index)}
               aria-current={index === activeIndex}
-              className={`card-reveal-trigger w-full flex items-center justify-between gap-4 py-4 text-left border-b border-[#d9d2c6] transition-all ${index === activeIndex ? 'text-[#9e4522] bg-[#ead8ca] px-4 -mx-4 rounded-[12px] border-transparent' : 'text-[#5f5951] hover:text-[#181715] hover:px-2'}`}
+              className={`card-reveal-trigger w-full flex items-center justify-between gap-4 py-4 pl-3.5 pr-2 text-left border-b border-[#d9d2c6] border-l-2 transition-colors duration-200 ${index === activeIndex ? 'text-[#9e4522] bg-[#ead8ca]/70 border-l-[#c85d2f]' : 'text-[#5f5951] border-l-transparent hover:text-[#181715]'}`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span className="w-6 text-[11px] font-extrabold tracking-[0.12em]">{item.num}</span>

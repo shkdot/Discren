@@ -109,6 +109,8 @@ export type TimelineProps = {
   duration?: number;
   /** Fallback reveal duration when `duration` is omitted, in seconds. */
   scrollDuration?: number;
+  /** Hide the built-in heading when the parent section already shows one. */
+  showTitle?: boolean;
   /** Override the top-row journey items. */
   topItems?: JourneyItem[];
   /** Override the bottom-row journey items. */
@@ -118,8 +120,8 @@ export type TimelineProps = {
 // ─── Default data (DISCREN company milestones) ─────────────────────────────
 export const defaultTopItems: JourneyItem[] = [
   {
-    id: "2010-january",
-    year: "2010",
+    id: "2000-january",
+    year: "2000",
     month: "January",
     content: "Farooqui Arts founded in Jogeshwari West — the print heritage that DISCREN is built on",
   },
@@ -167,7 +169,7 @@ export const defaultBottomItems: JourneyItem[] = [
 // ─── Component ──────────────────────────────────────────────────────────────
 export default function Timeline({
   title = "Our Story",
-  periodLabel = "2010 – 2024",
+  periodLabel = "2000 – 2024",
   textColor = "#181715",
   mutedTextColor = "#6e6a63",
   activeColor = "#c85d2f",
@@ -178,6 +180,7 @@ export default function Timeline({
   scrollDuration = 1.2,
   topItems = defaultTopItems,
   bottomItems = defaultBottomItems,
+  showTitle = true,
 }: TimelineProps) {
   const sectionRef     = useRef<HTMLElement>(null);
   const wholeSliderRef = useRef<HTMLDivElement>(null);
@@ -353,7 +356,7 @@ export default function Timeline({
       className="h-[200vw] max-[600px]:h-[400vh] w-full relative"
       style={sectionStyle}
     >
-      <div className="h-screen w-screen sticky top-[0%] pt-[10%] overflow-hidden max-[600px]:top-[5%]">
+      <div className="h-screen w-full sticky top-[0%] pt-[10%] overflow-hidden max-[600px]:top-[5%]">
         <div
           ref={wholeSliderRef}
           className="mr-[2vw] flex h-[30vw] w-[240vw] items-center gap-[5vw] px-[5vw] max-[600px]:h-[80vh] max-[600px]:w-[800vw] max-[600px]:px-[7vw]"
@@ -389,13 +392,19 @@ export default function Timeline({
             {/* ── TOP HALF: title + top-row items ───────────────────── */}
             <div className="flex h-1/2 w-full items-center justify-start gap-[.5vw]">
               {/* Section heading */}
-              <div className="h-full w-[20%] pt-[2vw] max-[600px]:h-fit max-[600px]:pt-[5vw]">
-                <h2
-                  className="w-[65%] text-[3vw] leading-[0.95] max-[600px]:text-[8.5vw] font-extrabold tracking-[-0.04em]"
-                  style={{ color: textColor }}
-                >
-                  {title}
-                </h2>
+              <div
+                className={`h-full pt-[2vw] max-[600px]:h-fit max-[600px]:pt-[5vw] ${
+                  showTitle ? 'w-[20%]' : 'w-0'
+                }`}
+              >
+                {showTitle && (
+                  <h2
+                    className="w-[65%] text-[3vw] leading-[0.95] max-[600px]:text-[8.5vw] font-extrabold tracking-[-0.04em]"
+                    style={{ color: textColor }}
+                  >
+                    {title}
+                  </h2>
+                )}
               </div>
 
               {/* Top milestone items */}

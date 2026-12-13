@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { CTASection } from '../components/CTASection';
 import { companyData } from '../data/companyData';
-import { Shield, Layers, Target, ArrowRight } from 'lucide-react';
-import Timeline from '../components/ui/timeline';
+import { Shield, Layers, Target, ArrowRight, Plus, Minus, MapPin } from 'lucide-react';
 
 const approach = [
   {
@@ -40,8 +39,62 @@ const principles = [
   { title: 'Practical Communication', text: 'Clear timelines, realistic capacities, and straightforward terms.' },
 ];
 
+/** Milestones shown in the 04 / OUR STORY ledger. */
+const storyMilestones = [
+  {
+    id: '2000',
+    year: '2000',
+    month: 'January',
+    title: 'Farooqui Arts Founded',
+    text: 'Farooqui Arts founded in Jogeshwari West — the print heritage that DISCREN is built on.',
+  },
+  {
+    id: '2012',
+    year: '2012',
+    month: 'September',
+    title: 'High-Density & Puff Techniques',
+    text: 'High-density 3D silicone and puff techniques introduced for streetwear clients.',
+  },
+  {
+    id: '2016',
+    year: '2016',
+    month: 'March',
+    title: 'First Bulk B2B Contracts',
+    text: 'First bulk B2B garment contracts secured with Mumbai-based clothing labels.',
+  },
+  {
+    id: '2018',
+    year: '2018',
+    month: 'November',
+    title: 'Specialty Ink Range Added',
+    text: 'Metallic foil, glow-in-the-dark and reflective specialty inks added to the capability set.',
+  },
+  {
+    id: '2020',
+    year: '2020',
+    month: 'June',
+    title: 'Discharge & Water-Based Inks',
+    text: 'Discharge and water-based ink range added, opening premium fashion-label accounts.',
+  },
+  {
+    id: '2022',
+    year: '2022',
+    month: 'April',
+    title: 'Cut-Panel Job-Work Expanded',
+    text: 'Cut-panel job-work expanded — supporting garment manufacturers before final assembly.',
+  },
+  {
+    id: '2024',
+    year: '2024',
+    month: 'January',
+    title: 'DISCREN Brand Launched',
+    text: 'DISCREN brand launched — a dedicated B2B identity with a structured workflow and MOQ system.',
+  },
+];
+
 export const About: React.FC = () => {
   const [heroMounted, setHeroMounted] = useState(false);
+  const [openMilestone, setOpenMilestone] = useState<string>(storyMilestones[0].id);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setHeroMounted(true));
@@ -289,34 +342,128 @@ export const About: React.FC = () => {
         </div>
       </section>
 
-      {/* 04 / OUR STORY — Timeline scroll section */}
-      <section className="bg-[#f4f0e8]">
-        {/* Section header above the sticky scroll zone */}
-        <div className="container-custom pt-20 md:pt-28 pb-10 md:pb-14">
-          <div className="max-w-[660px]">
-            <div className="text-[11px] tracking-[0.14em] uppercase text-[#c85d2f] font-extrabold mb-3">
-              04 / OUR STORY
+      {/* 04 / OUR STORY — dark milestone ledger with expandable years */}
+      <section className="relative bg-[#141312] text-white border-t border-white/10 overflow-hidden">
+        {/* Ambient accent glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(227,123,79,0.14),transparent_70%)]"
+        />
+
+        <div className="container-custom relative z-10 py-20 md:py-28">
+          {/* Top hairline meta bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-12 border-b border-white/10 text-[10px] uppercase tracking-[0.18em] font-extrabold text-[#8a837a]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e37b4f]" />
+              <span>04 / Our Story</span>
+            </span>
+            <span className="text-[#d1ccc4]">
+              {String(storyMilestones.length).padStart(2, '0')} Milestones · 2000 – 2024
+            </span>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left: heading, lead paragraph, studio stamp */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
+              <div className="text-[11px] tracking-[0.14em] uppercase text-[#e37b4f] font-extrabold mb-3">
+                The Print Heritage
+              </div>
+              <h2 className="text-[clamp(34px,4.6vw,54px)] leading-[0.98] tracking-[-0.055em] font-extrabold mb-5">
+                Twenty-Five Years
+                <span className="block text-[#e37b4f]">on the Print Floor.</span>
+              </h2>
+              <p className="text-[16px] md:text-[17px] text-[#b8b4ab] leading-relaxed max-w-[440px]">
+                From a single screen-printing press in Jogeshwari West to a structured B2B production
+                partner. Open a year to read what changed on the floor.
+              </p>
+
+              <div className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-[11.5px] font-bold text-[#d1ccc4]">
+                <MapPin className="w-3.5 h-3.5 text-[#e37b4f]" />
+                <span>Jogeshwari West, Mumbai</span>
+              </div>
             </div>
-            <h2 className="text-[clamp(30px,4.4vw,50px)] leading-[1.05] tracking-[-0.05em] font-extrabold text-[#181715] mb-4">
-              25+ Years of Print Heritage.
-            </h2>
-            <p className="text-[16px] md:text-[17px] text-[#6e6a63] leading-relaxed max-w-[520px]">
-              From a single screen-printing press in Jogeshwari West to a structured B2B production partner — scroll through the milestones that shaped DISCREN.
-            </p>
+
+            {/* Right: expandable milestone ledger */}
+            <div className="lg:col-span-7">
+              <ol className="border-t border-white/10">
+                {storyMilestones.map((item, idx) => {
+                  const isOpen = openMilestone === item.id;
+                  return (
+                    <li key={item.id} className="border-b border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMilestone(isOpen ? '' : item.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={`story-panel-${item.id}`}
+                        className="group w-full text-left py-5 md:py-6 flex items-center gap-4 md:gap-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e37b4f]"
+                      >
+                        <span
+                          className={`text-[11px] font-extrabold tracking-[0.14em] tabular-nums shrink-0 w-6 ${
+                            isOpen ? 'text-[#e37b4f]' : 'text-[#6e6a63]'
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+
+                        <span
+                          className={`text-[clamp(26px,3vw,38px)] leading-none font-extrabold tracking-[-0.05em] tabular-nums shrink-0 transition-colors duration-300 ${
+                            isOpen ? 'text-[#e37b4f]' : 'text-[#8a837a] group-hover:text-[#d1ccc4]'
+                          }`}
+                        >
+                          {item.year}
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={`block text-[16px] md:text-[18px] font-extrabold tracking-[-0.02em] transition-colors duration-300 ${
+                              isOpen ? 'text-white' : 'text-[#d1ccc4] group-hover:text-white'
+                            }`}
+                          >
+                            {item.title}
+                          </span>
+                          <span className="block mt-1 text-[10px] uppercase tracking-[0.16em] font-bold text-[#8a837a]">
+                            {item.month}
+                          </span>
+                        </span>
+
+                        <span
+                          className={`shrink-0 grid place-items-center w-8 h-8 rounded-full border transition-colors duration-300 ${
+                            isOpen
+                              ? 'border-[#e37b4f] bg-[#e37b4f] text-[#141312]'
+                              : 'border-white/20 text-[#b8b4ab] group-hover:border-white/40'
+                          }`}
+                        >
+                          {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                        </span>
+                      </button>
+
+                      <div
+                        id={`story-panel-${item.id}`}
+                        className={`grid overflow-hidden transition-all duration-500 ease-out motion-reduce:transition-none ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="pb-6 md:pb-7 pl-10 md:pl-16 max-w-[540px] text-[14.5px] md:text-[15px] text-[#b8b4ab] leading-relaxed">
+                            {item.text}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a837a]">
+                <span>B2B Job-Work Only</span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#e37b4f]" />
+                  <span>Mumbai Floor</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
-
-        <Timeline
-          title="Our Story"
-          periodLabel="2010 – 2024"
-          backgroundColor="#f4f0e8"
-          textColor="#181715"
-          mutedTextColor="#6e6a63"
-          activeColor="#c85d2f"
-          imageUrl="/images/screen_print.webp"
-          imageAlt="DISCREN screen printing studio — garment printing carousel and squeegee"
-          duration={1.4}
-        />
       </section>
 
       {/* Final CTA */}

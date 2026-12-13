@@ -345,6 +345,16 @@ html.lenis, html.lenis body {
     transform: none;
   }
 }
+
+/* Small screens: the scale-in card and the endless shine sweep cause lag, so turn them off */
+@media (max-width: 767px) {
+  .card-enter {
+    animation: none;
+  }
+  .shine-sweep {
+    display: none;
+  }
+}
 .animate-bar-progress {
   animation: barProgress 3s linear forwards;
 }
