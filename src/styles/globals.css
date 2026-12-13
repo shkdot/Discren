@@ -20,6 +20,13 @@
 
   html {
     scroll-behavior: auto;
+    /* The capability card changes colour when a method is picked. On phones the
+       browser can treat that as a layout change and shift the page a little on
+       each tap. Turn that automatic anchoring off so the page stays still. */
+    overflow-anchor: none;
+    /* Stop mobile browsers from resizing text on tap, which reflows the page */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     background-color: var(--bg);
     color: var(--ink);
     font-family: 'DM Sans', Inter, system-ui, -apple-system, sans-serif;

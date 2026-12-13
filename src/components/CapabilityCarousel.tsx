@@ -19,6 +19,39 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
     setActiveIndex((index + items.length) % items.length);
   };
 
+  // Some mobile browsers scroll the tapped row into view, or shift the page when
+  // the card changes. Put the page back where it was, a few times, so a small
+  // jump cannot build up over several taps.
+  const select = (index: number) => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    let userScrolled = false;
+    const mark = () => {
+      userScrolled = true;
+    };
+    window.addEventListener('touchmove', mark, { passive: true });
+    window.addEventListener('wheel', mark, { passive: true });
+
+    goTo(index);
+
+    const restore = () => {
+      if (userScrolled) return;
+      const diff = Math.abs(window.scrollY - y);
+      // Only undo a small jump, never a scroll the visitor started on purpose.
+      if (diff > 0.5 && diff < 160) window.scrollTo(0, y);
+    };
+    const finish = () => {
+      window.removeEventListener('touchmove', mark);
+      window.removeEventListener('wheel', mark);
+    };
+
+    requestAnimationFrame(restore);
+    window.setTimeout(restore, 120);
+    window.setTimeout(() => {
+      restore();
+      finish();
+    }, 320);
+  };
+
   useEffect(() => {
     if (items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -74,9 +107,9 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
             <button
               key={item.id}
               type="button"
-              onClick={() => goTo(index)}
+              onClick={() => select(index)}
               aria-current={index === activeIndex}
-              className={`card-reveal-trigger w-full flex items-center justify-between gap-4 py-4 pl-3.5 pr-2 text-left border-b border-[#d9d2c6] border-l-2 transition-colors duration-200 ${index === activeIndex ? 'text-[#9e4522] bg-[#ead8ca]/70 border-l-[#c85d2f]' : 'text-[#5f5951] border-l-transparent hover:text-[#181715]'}`}
+              className={`card-reveal-trigger w-full min-h-[58px] flex items-center justify-between gap-4 py-3.5 pl-3.5 pr-2 text-left border-b border-[#d9d2c6] border-l-2 transition-colors duration-200 ${index === activeIndex ? 'text-[#9e4522] bg-[#ead8ca]/70 border-l-[#c85d2f]' : 'text-[#5f5951] border-l-transparent hover:text-[#181715]'}`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span className="w-6 text-[11px] font-extrabold tracking-[0.12em]">{item.num}</span>
@@ -140,17 +173,17 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
 
         <div className="flex items-center justify-between gap-5 mt-6">
           <div className="flex items-center gap-2" aria-label="Capability carousel navigation">
-            <button type="button" onClick={() => goTo(activeIndex - 1)} aria-label="Previous capability" className="w-11 h-11 rounded-full border border-[#bdb4a7] grid place-items-center text-[#181715] hover:bg-[#181715] hover:text-white transition-colors">
+            <button type="button" onClick={() => select(activeIndex - 1)} aria-label="Previous capability" className="w-11 h-11 rounded-full border border-[#bdb4a7] grid place-items-center text-[#181715] hover:bg-[#181715] hover:text-white transition-colors">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button type="button" onClick={() => goTo(activeIndex + 1)} aria-label="Next capability" className="w-11 h-11 rounded-full border border-[#bdb4a7] grid place-items-center text-[#181715] hover:bg-[#181715] hover:text-white transition-colors">
+            <button type="button" onClick={() => select(activeIndex + 1)} aria-label="Next capability" className="w-11 h-11 rounded-full border border-[#bdb4a7] grid place-items-center text-[#181715] hover:bg-[#181715] hover:text-white transition-colors">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
 
           <div className="flex gap-1.5" aria-label="Choose a capability">
             {items.map((item, index) => (
-              <button key={item.id} type="button" onClick={() => goTo(index)} aria-label={`Show ${item.title}`} aria-current={index === activeIndex} className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? 'w-8 bg-[#c85d2f]' : 'w-1.5 bg-[#c9c0b2] hover:bg-[#8a837a]'}`} />
+              <button key={item.id} type="button" onClick={() => select(index)} aria-label={`Show ${item.title}`} aria-current={index === activeIndex} className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? 'w-8 bg-[#c85d2f]' : 'w-1.5 bg-[#c9c0b2] hover:bg-[#8a837a]'}`} />
             ))}
           </div>
         </div>
