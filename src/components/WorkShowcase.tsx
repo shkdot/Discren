@@ -22,7 +22,7 @@ export const WorkShowcase: React.FC = () => {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      if (!section || window.matchMedia('(max-width: 767px)').matches) return;
 
       gsap.from(section.querySelectorAll<HTMLElement>('.work-reveal'), {
         y: 60,
@@ -66,7 +66,7 @@ export const WorkShowcase: React.FC = () => {
   return (
     <section ref={sectionRef} id="our-work" className="relative py-20 md:py-32 bg-[#0f0e0c] text-white overflow-hidden border-t border-white/8">
       {/* Ambient background glow */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-b from-[#c85d2f]/12 via-[#c85d2f]/4 to-transparent blur-[100px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 hidden md:block w-[900px] h-[500px] bg-gradient-to-b from-[#c85d2f]/12 via-[#c85d2f]/4 to-transparent blur-[100px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-8 top-[10%] text-[clamp(90px,16vw,240px)] leading-none tracking-[-0.12em] font-extrabold text-white/[0.012] whitespace-nowrap select-none">
         DISCREN / ARCHIVE
       </div>
@@ -100,7 +100,7 @@ export const WorkShowcase: React.FC = () => {
         </div>
 
         {/* FEATURED SHOWCASE */}
-        <div className="work-reveal-inner relative rounded-[24px] md:rounded-[32px] border border-white/8 bg-[#171614]/80 backdrop-blur-md overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.5)]">
+        <div className="work-reveal-inner relative rounded-[24px] md:rounded-[32px] border border-white/8 bg-[#171614] md:bg-[#171614]/80 md:backdrop-blur-md overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.5)]">
           <div className="grid lg:grid-cols-12 items-start gap-0 lg:gap-0">
             {/* Visual Column */}
             <div className="lg:col-span-7 relative min-h-[420px] lg:min-h-[480px] bg-[#12110f] overflow-hidden group">
@@ -108,16 +108,18 @@ export const WorkShowcase: React.FC = () => {
                 src={activeWork.image}
                 alt={activeWork.title}
                 key={activeWork.id}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-1200 ease-out group-hover:scale-104 opacity-85 group-hover:opacity-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0f0e0c] via-[#0f0e0c]/40 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#171614]/30 lg:to-[#171614]" />
 
               <div className="absolute top-6 left-6 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-white/16 bg-[#11100e]/80 backdrop-blur-md px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-extrabold text-[#e2dccf] flex items-center gap-1.5">
+                <span className="rounded-full border border-white/16 bg-[#11100e]/80 md:backdrop-blur-md px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-extrabold text-[#e2dccf] flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#e37b4f]" />
                   {activeWork.category}
                 </span>
-                <span className="rounded-full border border-white/10 bg-black/40 backdrop-blur-md px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-bold text-[#9c9588]">
+                <span className="rounded-full border border-white/10 bg-black/40 md:backdrop-blur-md px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-bold text-[#9c9588]">
                   {activeWork.format}
                 </span>
               </div>
@@ -125,7 +127,7 @@ export const WorkShowcase: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLightboxItem(activeWork)}
-                className="absolute bottom-6 right-6 z-30 flex items-center gap-2 rounded-full border border-white/14 bg-[#11100e]/85 backdrop-blur-md px-4 py-2.5 text-[10px] uppercase tracking-wider font-extrabold text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-all shadow-[0_10px_24px_rgba(0,0,0,0.4)]"
+                className="absolute bottom-6 right-6 z-30 flex items-center gap-2 rounded-full border border-white/14 bg-[#11100e]/85 md:backdrop-blur-md px-4 py-2.5 text-[10px] uppercase tracking-wider font-extrabold text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-all shadow-[0_10px_24px_rgba(0,0,0,0.4)]"
               >
                 <Maximize2 className="w-3 h-3" />
                 <span className="hidden sm:inline">Inspect High-Res Specs</span>
@@ -137,7 +139,7 @@ export const WorkShowcase: React.FC = () => {
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous work piece"
-                  className="w-8 h-8 rounded-full border border-white/12 bg-[#11100e]/70 backdrop-blur-md grid place-items-center text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-full border border-white/12 bg-[#11100e]/70 md:backdrop-blur-md grid place-items-center text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -145,7 +147,7 @@ export const WorkShowcase: React.FC = () => {
                   type="button"
                   onClick={handleNext}
                   aria-label="Next work piece"
-                  className="w-8 h-8 rounded-full border border-white/12 bg-[#11100e]/70 backdrop-blur-md grid place-items-center text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-full border border-white/12 bg-[#11100e]/70 md:backdrop-blur-md grid place-items-center text-[#e2dccf] hover:bg-[#c85d2f] hover:border-[#c85d2f] hover:text-white transition-colors"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>

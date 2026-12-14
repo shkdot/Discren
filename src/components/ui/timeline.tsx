@@ -249,14 +249,14 @@ export default function Timeline({
         trigger: section,
         start: "top top",
         end: slideEnd,
-        scrub: 0.5,
+        scrub: isMobile ? true : 0.5,
       },
       defaults: { ease: "none" },
     });
 
     tl.fromTo(wholeSliderRef.current, { xPercent: 0 }, { xPercent: slidePercent });
 
-    if (reducedMotion) {
+    if (reducedMotion || isMobile) {
       gsap.set(".journey-line", { width: lineWidth });
       return;
     }
@@ -278,7 +278,9 @@ export default function Timeline({
     const section = sectionRef.current;
     if (!section) return;
 
-    if (reducedMotion) {
+    const isMobile = window.innerWidth < 600;
+    if (reducedMotion || isMobile) {
+      gsap.set(".journey-line", { width: isMobile ? "65%" : "98%" });
       allItems.forEach((item) => {
         gsap.set(`.jl-${item.id}`, { scaleY: 1 });
         gsap.set(`.jd-${item.id}`, { scale: 1 });
@@ -356,7 +358,7 @@ export default function Timeline({
       className="h-[200vw] max-[600px]:h-[400vh] w-full relative"
       style={sectionStyle}
     >
-      <div className="h-screen w-full sticky top-[0%] pt-[10%] overflow-hidden max-[600px]:top-[5%]">
+      <div className="h-screen w-full sticky top-[0%] pt-[10%] overflow-hidden max-[600px]:top-[77px] max-[600px]:h-[calc(100vh-77px)]">
         <div
           ref={wholeSliderRef}
           className="mr-[2vw] flex h-[30vw] w-[240vw] items-center gap-[5vw] px-[5vw] max-[600px]:h-[80vh] max-[600px]:w-[800vw] max-[600px]:px-[7vw]"

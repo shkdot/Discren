@@ -210,6 +210,15 @@ html.lenis, html.lenis body {
 .section-entrance-delay-1 { animation-delay: 0.2s; }
 .section-entrance-delay-2 { animation-delay: 0.4s; }
 
+@media (max-width: 767px) {
+  .mobile-static-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .section-reveal,
   .section-revealed {

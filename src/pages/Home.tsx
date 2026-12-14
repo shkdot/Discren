@@ -354,7 +354,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* 02 / CAPABILITIES — warm paper band with image-led cards */}
-      <section className="section-reveal section-entrance section-entrance-delay-1 py-20 md:py-24 lg:min-h-[calc(100vh-76px)] lg:flex lg:items-center lg:py-8 bg-[#f4f0e8] border-y border-[#d9d2c6]">
+      <section className="section-reveal section-entrance section-entrance-delay-1 mobile-static-section py-20 md:py-24 lg:min-h-[calc(100vh-76px)] lg:flex lg:items-center lg:py-8 bg-[#f4f0e8] border-y border-[#d9d2c6]">
         <div className="container-custom">
           <CapabilityCarousel items={capabilitiesData} />
         </div>
@@ -469,7 +469,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* 04 / PROCESS — Horizontal sticky-scroll timeline */}
-      <section className="section-reveal section-entrance section-entrance-delay-2 bg-[#fbfaf6] border-t border-[#d9d2c6]">
+      <section className="section-reveal section-entrance section-entrance-delay-2 mobile-static-section bg-[#fbfaf6] border-t border-[#d9d2c6]">
         {/* Header sits above the sticky scroll zone in normal flow */}
         <div className="container-custom pt-20 md:pt-28 pb-10 md:pb-14">
           <div className="mx-auto max-w-2xl text-center">

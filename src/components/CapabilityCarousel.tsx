@@ -13,6 +13,7 @@ const getImagePath = (image: string) => image.replace(/\.png$/, '.webp');
 /** An automatically advancing, manually controllable capability showcase. */
 export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const goTo = (index: number) => {
@@ -53,16 +54,28 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
   };
 
   useEffect(() => {
-    if (items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!isVisible || items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const interval = window.setInterval(() => goTo(activeIndex + 1), 3500);
     return () => window.clearInterval(interval);
-  }, [activeIndex, items.length]);
+  }, [activeIndex, isVisible, items.length]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Staggered card reveal as the carousel scrolls into view.
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia('(max-width: 767px)').matches) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -132,7 +145,7 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
       <div>
         <div className="relative h-[360px] sm:h-[440px] lg:h-[430px] pr-5 sm:pr-10" aria-live="polite">
           <div className="absolute inset-y-5 right-0 w-[79%] rounded-[24px] overflow-hidden border border-[#c9c0b2] opacity-55">
-            <img src={getImagePath(nextItem.image)} alt="" loading="lazy" className="w-full h-full object-cover" />
+            <img src={getImagePath(nextItem.image)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-[#1b1a18]/35" />
           </div>
 
@@ -148,12 +161,15 @@ export const CapabilityCarousel: React.FC<CapabilityCarouselProps> = ({ items })
                   : 'translate-x-[28%] scale-[0.7] opacity-0 pointer-events-none border-[#c9c0b2]'
               }`}
             >
-              <img
-                src={getImagePath(item.image)}
-                alt={`${item.title} apparel print detail`}
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
+              {index === activeIndex && (
+                <img
+                  src={getImagePath(item.image)}
+                  alt={`${item.title} apparel print detail`}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              )}
               {index === activeIndex && (
                 <div className="shine-sweep" />
               )}
