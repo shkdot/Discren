@@ -17,7 +17,7 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy').then((module) =
 const TermsConditions = lazy(() => import('./pages/TermsConditions').then((module) => ({ default: module.TermsConditions })));
 const NotFound = lazy(() => import('./pages/NotFound').then((module) => ({ default: module.NotFound })));
 
-function AppContent() {
+export function AppContent() {
   return (
     <SmoothScroll disable={true}>
       <ScrollToTop />

@@ -26,6 +26,20 @@ export const SEO = ({
 }: SEOProps) => {
   const location = useLocation();
 
+  // During the build-time prerender there is no DOM. Save the page values so the
+  // prerender script can write them into the static HTML head.
+  if (typeof window === 'undefined') {
+    (globalThis as { __PRERENDER_SEO__?: unknown }).__PRERENDER_SEO__ = {
+      title,
+      description,
+      ogType,
+      ogImage,
+      ogImageAlt,
+      canonicalPath,
+      noIndex,
+    };
+  }
+
   useEffect(() => {
     // 1. Page Title
     document.title = title;
